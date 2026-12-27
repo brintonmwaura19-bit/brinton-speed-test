@@ -1,0 +1,593 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRINTON SPEED TEST</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #080808;
+    color: white;
+    font-family: Arial, sans-serif;
+    padding: 20px;
+}
+
+.container {
+    max-width: 950px;
+    margin: auto;
+}
+
+header {
+    text-align: center;
+    padding: 30px 10px;
+}
+
+.logo {
+    color: #d9aa35;
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: 3px;
+}
+
+header p {
+    color: #888;
+    margin-top: 10px;
+}
+
+.status {
+    color: #24d68a;
+    margin-top: 15px;
+    font-size: 12px;
+}
+
+.panel {
+    background: #111;
+    border: 1px solid #292929;
+    border-radius: 15px;
+    padding: 22px;
+    margin-bottom: 18px;
+}
+
+.speed-circle {
+    width: 230px;
+    height: 230px;
+    border: 5px solid #d9aa35;
+    border-radius: 50%;
+    margin: 25px auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 35px #d9aa3522;
+}
+
+.speed-circle strong {
+    font-size: 54px;
+    color: #d9aa35;
+}
+
+.speed-circle span {
+    color: #999;
+}
+
+button {
+    background: #d9aa35;
+    border: none;
+    padding: 16px 30px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 15px;
+    cursor: pointer;
+    color: black;
+}
+
+button:disabled {
+    opacity: .5;
+}
+
+.center {
+    text-align: center;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.metric {
+    background: #181818;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.metric small {
+    color: #999;
+}
+
+.metric h2 {
+    color: #d9aa35;
+    margin-top: 12px;
+    font-size: 28px;
+}
+
+h3 {
+    color: #d9aa35;
+    margin-bottom: 18px;
+}
+
+.dns-item {
+    padding: 16px;
+    background: #191919;
+    border-radius: 9px;
+    margin-bottom: 10px;
+}
+
+.dns-item p {
+    color: #999;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.good {
+    color: #24d68a;
+}
+
+.bad {
+    color: #ff6868;
+}
+
+#log {
+    color: #aaa;
+    font-size: 13px;
+    line-height: 2;
+}
+
+.history-item {
+    padding: 10px;
+    border-bottom: 1px solid #333;
+    color: #aaa;
+    font-size: 13px;
+}
+
+footer {
+    text-align: center;
+    color: #666;
+    padding: 30px;
+}
+
+@media(max-width:500px) {
+    body { padding: 12px; }
+    .metrics { grid-template-columns: 1fr 1fr; }
+    .metric h2 { font-size: 23px; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+    <div class="logo">BRINTON NET</div>
+    <p>ADVANCED INTERNET PERFORMANCE TESTER</p>
+    <div class="status">● NETWORK ANALYZER READY</div>
+</header>
+
+<div class="panel center">
+    <h3>YOUR INTERNET SPEED</h3>
+
+    <div class="speed-circle">
+        <strong id="speed">0</strong>
+        <span>Mbps DOWNLOAD</span>
+    </div>
+
+    <button id="start" onclick="startTest()">
+        START SPEED TEST
+    </button>
+
+    <p id="progress" style="color:#888;margin-top:15px">
+        Ready to test your connection
+    </p>
+</div>
+
+<div class="panel">
+    <h3>NETWORK PERFORMANCE</h3>
+
+    <div class="metrics">
+
+        <div class="metric">
+            <small>PING</small>
+            <h2 id="ping">-- ms</h2>
+        </div>
+
+        <div class="metric">
+            <small>JITTER</small>
+            <h2 id="jitter">-- ms</h2>
+        </div>
+
+        <div class="metric">
+            <small>DOWNLOAD</small>
+            <h2 id="download">-- Mbps</h2>
+        </div>
+
+        <div class="metric">
+            <small>UPLOAD</small>
+            <h2 id="upload">-- Mbps</h2>
+        </div>
+
+    </div>
+</div>
+
+<div class="panel">
+    <h3>DNS PERFORMANCE</h3>
+    <p style="color:#888;font-size:13px;margin-bottom:15px">
+        Browser-based DNS endpoint comparison.
+        Results measure endpoint request time, not
+        the actual configured DNS resolver latency.
+    </p>
+
+    <div id="dnsResults">
+        Run a test to compare DNS providers.
+    </div>
+</div>
+
+<div class="panel">
+    <h3>GAMING ANALYSIS</h3>
+
+    <h2 id="gamingScore" style="color:#d9aa35">
+        --
+    </h2>
+
+    <p id="gamingText" style="color:#999;margin-top:12px">
+        Complete a test to analyze gaming stability.
+    </p>
+</div>
+
+<div class="panel">
+    <h3>DNS RECOMMENDATION</h3>
+    <h2 id="recommendation" style="color:#d9aa35">
+        Awaiting test...
+    </h2>
+
+    <p id="recommendationText"
+       style="color:#999;margin-top:12px">
+       Recommendations will appear here.
+    </p>
+</div>
+
+<div class="panel">
+    <h3>TEST LOG</h3>
+    <div id="log">Waiting for test...</div>
+</div>
+
+<div class="panel">
+    <h3>TEST HISTORY</h3>
+    <div id="history">No tests completed.</div>
+</div>
+
+<footer>
+    BRINTON NET © 2026<br>
+    INTERNET PERFORMANCE ANALYZER
+</footer>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const endpoints = [
+    {
+        name: "Cloudflare",
+        ip: "1.1.1.1",
+        url: "https://cloudflare-dns.com/dns-query"
+    },
+    {
+        name: "Google",
+        ip: "8.8.8.8",
+        url: "https://dns.google/resolve"
+    },
+    {
+        name: "AdGuard",
+        ip: "94.140.14.14",
+        url: "https://dns.adguard-dns.com/resolve"
+    },
+    {
+        name: "Quad9",
+        ip: "9.9.9.9",
+        url: "https://dns.quad9.net:5053/dns-query"
+    }
+];
+
+let history = [];
+
+function log(message) {
+    $("log").innerHTML += "<br>› " + message;
+}
+
+async function measurePing() {
+    let results = [];
+
+    for(let i = 0; i < 12; i++) {
+        let start = performance.now();
+
+        try {
+            await fetch(
+                "https://www.cloudflare.com/cdn-cgi/trace?t=" +
+                Math.random(),
+                {cache:"no-store", mode:"cors"}
+            );
+
+            results.push(performance.now() - start);
+
+        } catch(e) {
+            log("Ping request failed.");
+        }
+    }
+
+    return results;
+}
+
+function calculateJitter(values) {
+    if(values.length < 2) return 0;
+
+    let differences = [];
+
+    for(let i = 1; i < values.length; i++) {
+        differences.push(
+            Math.abs(values[i] - values[i-1])
+        );
+    }
+
+    return differences.reduce((a,b)=>a+b,0) /
+           differences.length;
+}
+
+async function measureDownload() {
+    const url =
+        "https://speed.cloudflare.com/__down?bytes=5000000";
+
+    let start = performance.now();
+
+    let response = await fetch(
+        url + "&t=" + Math.random(),
+        {cache:"no-store"}
+    );
+
+    if(!response.ok) throw new Error("Download failed");
+
+    let data = await response.arrayBuffer();
+
+    let seconds = (performance.now()-start)/1000;
+
+    return (data.byteLength*8/seconds/1000000);
+}
+
+async function measureUpload() {
+    const data = new Uint8Array(1000000);
+    crypto.getRandomValues(data);
+
+    let start = performance.now();
+
+    let response = await fetch(
+        "https://speed.cloudflare.com/__up",
+        {
+            method:"POST",
+            body:data
+        }
+    );
+
+    if(!response.ok) throw new Error("Upload failed");
+
+    let seconds = (performance.now()-start)/1000;
+
+    return (data.length*8/seconds/1000000);
+}
+
+async function testDNS(server) {
+    let times = [];
+
+    for(let i=0;i<3;i++) {
+        let start = performance.now();
+
+        try {
+            let response = await fetch(
+                server.url +
+                "?name=example.com&type=A",
+                {
+                    headers:{
+                        "Accept":"application/dns-json"
+                    },
+                    cache:"no-store"
+                }
+            );
+
+            if(!response.ok) throw new Error();
+
+            await response.json();
+
+            times.push(performance.now()-start);
+
+        } catch(e) {
+            return null;
+        }
+    }
+
+    return times.reduce((a,b)=>a+b,0)/times.length;
+}
+
+async function testAllDNS() {
+    $("dnsResults").innerHTML = "";
+
+    let results = [];
+
+    for(let server of endpoints) {
+        $("dnsResults").innerHTML +=
+            `<div class="dns-item">
+            <strong>${server.name}</strong>
+            <p>Testing endpoint...</p>
+            </div>`;
+
+        let latency = await testDNS(server);
+
+        results.push({
+            ...server,
+            latency
+        });
+    }
+
+    results.sort((a,b) =>
+        (a.latency ?? Infinity) -
+        (b.latency ?? Infinity)
+    );
+
+    $("dnsResults").innerHTML = "";
+
+    results.forEach(server => {
+        $("dnsResults").innerHTML += `
+        <div class="dns-item">
+            <strong>${server.name}</strong>
+            <p>DNS IP: ${server.ip}</p>
+            <p class="${server.latency===null?'bad':'good'}">
+                ${server.latency===null
+                ?'Endpoint unavailable'
+                :server.latency.toFixed(1)+' ms endpoint time'}
+            </p>
+        </div>`;
+    });
+
+    let best = results.find(x => x.latency !== null);
+
+    if(best) {
+        $("recommendation").textContent = best.name;
+        $("recommendationText").textContent =
+            "Fastest measured DNS-over-HTTPS endpoint in this test. " +
+            "This does not prove it will provide the lowest gaming ping.";
+    } else {
+        $("recommendation").textContent = "No result";
+        $("recommendationText").textContent =
+            "DNS endpoints could not be reached.";
+    }
+}
+
+function analyzeGaming(ping,jitter) {
+    let score = Math.max(0,Math.min(100,
+        100 - ping*0.5 - jitter*2
+    ));
+
+    $("gamingScore").textContent =
+        Math.round(score)+"/100";
+
+    if(score >= 85) {
+        $("gamingText").textContent =
+            "Excellent measured connection stability.";
+    } else if(score >= 65) {
+        $("gamingText").textContent =
+            "Good connection, with some possible variation.";
+    } else {
+        $("gamingText").textContent =
+            "Connection may be unstable. Check Wi-Fi and network congestion.";
+    }
+}
+
+async function startTest() {
+    const button = $("start");
+
+    button.disabled = true;
+    button.textContent = "TESTING...";
+
+    $("log").innerHTML = "";
+
+    try {
+        $("progress").textContent = "Measuring ping...";
+
+        let pings = await measurePing();
+
+        if(pings.length < 2) {
+            throw new Error("Could not measure ping.");
+        }
+
+        let averagePing =
+            pings.reduce((a,b)=>a+b,0)/pings.length;
+
+        let jitter = calculateJitter(pings);
+
+        $("ping").textContent =
+            averagePing.toFixed(1)+" ms";
+
+        $("jitter").textContent =
+            jitter.toFixed(1)+" ms";
+
+        log("Latency measurement completed.");
+
+        $("progress").textContent =
+            "Measuring download speed...";
+
+        let download = await measureDownload();
+
+        $("speed").textContent = download.toFixed(1);
+        $("download").textContent =
+            download.toFixed(1)+" Mbps";
+
+        log("Download test completed.");
+
+        $("progress").textContent =
+            "Measuring upload speed...";
+
+        let upload = await measureUpload();
+
+        $("upload").textContent =
+            upload.toFixed(1)+" Mbps";
+
+        log("Upload test completed.");
+
+        $("progress").textContent =
+            "Comparing DNS endpoints...";
+
+        await testAllDNS();
+
+        analyzeGaming(averagePing,jitter);
+
+        history.unshift({
+            ping:averagePing.toFixed(1),
+            jitter:jitter.toFixed(1),
+            download:download.toFixed(1)
+        });
+
+        history = history.slice(0,10);
+
+        $("history").innerHTML = history.map((item,i)=>`
+            <div class="history-item">
+                Test ${i+1} |
+                Ping: ${item.ping} ms |
+                Jitter: ${item.jitter} ms |
+                Download: ${item.download} Mbps
+            </div>
+        `).join("");
+
+        $("progress").textContent =
+            "All tests completed!";
+
+        log("All measurements completed.");
+
+    } catch(error) {
+        $("progress").textContent =
+            "Test error: "+error.message;
+
+        log(error.message);
+
+    } finally {
+        button.disabled = false;
+        button.textContent = "TEST AGAIN";
+    }
+}
+</script>
+</body>
+</html>
